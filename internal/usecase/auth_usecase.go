@@ -8,6 +8,7 @@ import (
 	domain "github.com/MomoPi-Dark/boilerplate/internal/domain/users"
 	"github.com/MomoPi-Dark/boilerplate/internal/repository"
 	"github.com/jmoiron/sqlx"
+	"github.com/redis/go-redis/v9"
 )
 
 type TokenGenerator interface {
@@ -22,9 +23,9 @@ type AuthUseCase struct {
 	RefreshTokenTTL time.Duration
 }
 
-func NewAuthUseCase(pg *sqlx.DB, tokenGenerator TokenGenerator) *AuthUseCase {
+func NewAuthUseCase(pg *sqlx.DB, rdb *redis.Client, tokenGenerator TokenGenerator) *AuthUseCase {
 	return &AuthUseCase{
-		AuthRepository: repository.NewAuthRepository(pg),
+		AuthRepository: repository.NewAuthRepository(pg, rdb),
 		TokenGenerator: tokenGenerator,
 		AccessTokenTTL:  15 * time.Minute,
 		RefreshTokenTTL: 7 * 24 * time.Hour,

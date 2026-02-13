@@ -64,6 +64,10 @@ func main() {
 		utils.WithCallback(
 			func() {
 				_ = rdb.Close()
+				log.Info("Redis connection closed")
+				_ = pg.Close()
+				log.Info("Postgres connection closed")
+
 				log.Info("Shutting down server...")
 			},
 		),
@@ -78,7 +82,7 @@ func Run(app MainApp) error {
 		app.Cfg.JWT.RefreshSecret,
 		"boilerplate",
 	)
-	authUseCase := usecase.NewAuthUseCase(app.Pg, jwtGen)
+	authUseCase := usecase.NewAuthUseCase(app.Pg, app.Rdb, jwtGen)
 	if app.Cfg.JWT.AccessTTL > 0 {
 		authUseCase.AccessTokenTTL = app.Cfg.JWT.AccessTTL
 	}
@@ -87,9 +91,9 @@ func Run(app MainApp) error {
 	}
 
 	application.NewServer(&application.APIOptions{
-		Cfg: *app.Cfg,
-		Rdb: app.Rdb,
-		Pg:  app.Pg,
+		Cfg:         *app.Cfg,
+		Rdb:         app.Rdb,
+		Pg:          app.Pg,
 		UserUseCase: userUseCase,
 		AuthUseCase: authUseCase,
 	})
