@@ -13,4 +13,5 @@ type APIOptions struct {
 	Pg  *sqlx.DB
 
 	UserUseCase *usecase.UserUseCase
+	AuthUseCase *usecase.AuthUseCase
 }

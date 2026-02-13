@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Auth Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h1>Login</h1>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="identifier">Username or Email</label>
+            <input
+              type="text"
+              id="identifier"
+              name="identifier"
+              required
+              autocomplete="username"
+            />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary">Sign In</button>
+          <div id="error" class="error"></div>
+          <div id="success" class="success"></div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "/v1";
+
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const errorDiv = document.getElementById("error");
+          const successDiv = document.getElementById("success");
+          errorDiv.textContent = "";
+          successDiv.textContent = "";
+
+          const identifier = document.getElementById("identifier").value;
+          const password = document.getElementById("password").value;
+
+          try {
+            const response = await fetch(`${API_BASE}/auth/signin`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ identifier, password }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              errorDiv.textContent =
+                data.error || data.message || "Login failed";
+              return;
+            }
+
+            if (data.data && data.data.tokens) {
+              localStorage.setItem(
+                "access_token",
+                data.data.tokens.access_token,
+              );
+              localStorage.setItem(
+                "refresh_token",
+                data.data.tokens.refresh_token,
+              );
+              localStorage.setItem("user", JSON.stringify(data.data.user));
+
+              successDiv.textContent = "Login successful. Redirecting...";
+              setTimeout(() => {
+                window.location.href = "/dashboard.html";
+              }, 1000);
+            } else {
+              errorDiv.textContent = "Invalid response from server";
+            }
+          } catch (error) {
+            errorDiv.textContent =
+              "Network error. Failed to connect to server.";
+            console.error("Login error:", error);
+          }
+        });
+
+      if (localStorage.getItem("access_token")) {
+        window.location.href = "/dashboard.html";
+      }
+    </script>
+  </body>
+</html>

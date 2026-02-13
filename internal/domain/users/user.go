@@ -20,6 +20,8 @@ type User struct {
 type UserCreate struct {
 	Username string `db:"username" json:"username"`
 	Email    string `db:"email" json:"email"`
+	Password string `db:"-" json:"password"`
+	PasswordHash string `db:"password_hash" json:"-"`
 }
 
 // UserUpdate represents the data required to update an existing user.

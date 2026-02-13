@@ -19,7 +19,7 @@ func NewUserRepository(pg *sqlx.DB) domain.UserRepository {
 
 // Create implements [UserRepository].
 func (u *userRepository) Create(ctx context.Context, user domain.UserCreate) error {
-	const query = `INSERT INTO users (username, email) VALUES (:username, :email)`
+	const query = `INSERT INTO users (username, email, password_hash) VALUES (:username, :email, :password_hash)`
 	_, err := u.PG.NamedExecContext(ctx, query, user)
 	return err
 }

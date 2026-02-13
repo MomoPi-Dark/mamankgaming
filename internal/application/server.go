@@ -60,6 +60,9 @@ func NewServer(opt *APIOptions) *fiber.App {
 }
 
 func createRouter(app *fiber.App, opt *APIOptions) {
+	// Serve static files from public directory
+	app.Static("/", "./public")
+
 	versionRouter := app.Group("/v1")
 
 	// Health Check Endpoint
@@ -67,6 +70,71 @@ func createRouter(app *fiber.App, opt *APIOptions) {
 		return c.Status(fiber.StatusOK).JSON(fiber.Map{
 			"status":  "ok",
 			"message": "Server is healthy",
+		})
+	})
+
+	// Auth routes
+	authRouter := versionRouter.Group("/auth")
+	authUseCase := opt.AuthUseCase
+
+	authRouter.Post("/signin", func(c *fiber.Ctx) error {
+		if authUseCase == nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"message": "internal server error",
+				"error":   "internal error",
+			})
+		}
+
+		var payload domain.LoginRequest
+		if err := c.BodyParser(&payload); err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"message": "invalid request body",
+				"error":   "invalid request body",
+			})
+		}
+
+		ctx := c.UserContext()
+		if ctx == nil {
+			ctx = c.Context()
+		}
+
+		result, err := authUseCase.Login(ctx, payload)
+		if err != nil {
+			return respondUsecaseError(c, err)
+		}
+
+		return c.JSON(fiber.Map{
+			"data": result,
+		})
+	})
+
+	authRouter.Post("/signout", func(c *fiber.Ctx) error {
+		if authUseCase == nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"message": "internal server error",
+				"error":   "internal error",
+			})
+		}
+
+		var payload domain.LogoutRequest
+		if err := c.BodyParser(&payload); err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+				"message": "invalid request body",
+				"error":   "invalid request body",
+			})
+		}
+
+		ctx := c.UserContext()
+		if ctx == nil {
+			ctx = c.Context()
+		}
+
+		if err := authUseCase.Logout(ctx, payload); err != nil {
+			return respondUsecaseError(c, err)
+		}
+
+		return c.JSON(fiber.Map{
+			"message": "logged out successfully",
 		})
 	})
 
@@ -145,8 +213,8 @@ func createRouter(app *fiber.App, opt *APIOptions) {
 	userRouter.Delete("/delete/:id", func(c *fiber.Ctx) error {
 		if userUseCase == nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-				"message": "internal server error",
-				"error":   "internal error",
+				"message": domain.ErrInternalServer,
+				"error":   domain.ErrInternalServer,
 			})
 		}
 
@@ -232,23 +300,33 @@ func respondUsecaseError(c *fiber.Ctx, err error) error {
 	switch {
 	case errors.Is(err, usecase.ErrValidation):
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"message": "validation error",
-			"error":   "validation error",
+			"message": domain.ErrValidation,
+			"error":   domain.ErrValidation,
 		})
 	case errors.Is(err, usecase.ErrConflict):
 		return c.Status(fiber.StatusConflict).JSON(fiber.Map{
-			"message": "conflict",
-			"error":   "conflict",
+			"message": domain.ErrConflict,
+			"error":   domain.ErrConflict,
 		})
 	case errors.Is(err, usecase.ErrNotFound):
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-			"message": "not found",
-			"error":   "not found",
+			"message": domain.ErrNotFound,
+			"error":   domain.ErrNotFound,
+		})
+	case errors.Is(err, usecase.ErrUnauthorized):
+		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+			"message": domain.ErrUnauthorized,
+			"error":   domain.ErrUnauthorized,
+		})
+	case errors.Is(err, usecase.ErrNotImplemented):
+		return c.Status(fiber.StatusNotImplemented).JSON(fiber.Map{
+			"message": domain.ErrNotImplemented,
+			"error":   domain.ErrNotImplemented,
 		})
 	default:
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"message": "internal server error",
-			"error":   "internal error",
+			"message": domain.ErrInternalServer,
+			"error":   domain.ErrInternalServer,
 		})
 	}
 }

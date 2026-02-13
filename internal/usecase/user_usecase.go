@@ -10,6 +10,7 @@ import (
 	domain "github.com/MomoPi-Dark/boilerplate/internal/domain/users"
 	"github.com/MomoPi-Dark/boilerplate/internal/repository"
 	"github.com/jmoiron/sqlx"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type UserUseCase struct {
@@ -30,9 +31,19 @@ func (u *UserUseCase) CreateUser(ctx context.Context, user domain.UserCreate) er
 	if IsBlank(user.Email) {
 		return NewValidationError("email", "email is required")
 	}
+	if IsBlank(user.Password) {
+		return NewValidationError("password", "password is required")
+	}
 	if !strings.Contains(user.Email, "@") {
 		return NewValidationError("email", "email is invalid")
 	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return WrapDatabase(err)
+	}
+	user.PasswordHash = string(hash)
+	user.Password = ""
 
 	if err := u.UserRepository.Create(ctx, user); err != nil {
 		if IsUniqueViolation(err) {

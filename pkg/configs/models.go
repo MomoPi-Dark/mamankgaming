@@ -3,6 +3,7 @@ package configs
 import (
 	"fmt"
 	"slices"
+	"time"
 )
 
 type HttpConfig struct {
@@ -28,6 +29,13 @@ type RedisConfig struct {
 	DB       int    `env:"DB,default=0"`
 }
 
+type JWTConfig struct {
+	AccessSecret  string        `env:"ACCESS_SECRET,default=change-me"`
+	RefreshSecret string        `env:"REFRESH_SECRET,default=change-me"`
+	AccessTTL     time.Duration `env:"ACCESS_TTL,default=15m"`
+	RefreshTTL    time.Duration `env:"REFRESH_TTL,default=168h"`
+}
+
 type AppConfig struct {
 	AppEnv  AppEnv `env:"APP_ENV,default=production,required"`
 	AppUser string `env:"APP_USER,required"`
@@ -35,6 +43,7 @@ type AppConfig struct {
 	HTTP     HttpConfig     `env:"HTTP"`
 	Postgres PostgresConfig `env:"PG"`
 	Redis    RedisConfig    `env:"RD"`
+	JWT      JWTConfig      `env:"JWT"`
 
 	ProxyUrls   string `env:"PROXY_URLS"`
 	ProxyURL    string `env:"PROXY_URL,required"`

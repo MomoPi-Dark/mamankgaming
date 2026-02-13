@@ -73,11 +73,25 @@ func main() {
 func Run(app MainApp) error {
 	userUseCase := usecase.NewUserUseCase(app.Pg)
 
+	jwtGen := usecase.NewJWTGenerator(
+		app.Cfg.JWT.AccessSecret,
+		app.Cfg.JWT.RefreshSecret,
+		"boilerplate",
+	)
+	authUseCase := usecase.NewAuthUseCase(app.Pg, jwtGen)
+	if app.Cfg.JWT.AccessTTL > 0 {
+		authUseCase.AccessTokenTTL = app.Cfg.JWT.AccessTTL
+	}
+	if app.Cfg.JWT.RefreshTTL > 0 {
+		authUseCase.RefreshTokenTTL = app.Cfg.JWT.RefreshTTL
+	}
+
 	application.NewServer(&application.APIOptions{
 		Cfg: *app.Cfg,
 		Rdb: app.Rdb,
 		Pg:  app.Pg,
 		UserUseCase: userUseCase,
+		AuthUseCase: authUseCase,
 	})
 
 	return nil

@@ -50,7 +50,8 @@ CREATE TABLE public.users (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     username text NOT NULL,
     email text NOT NULL,
-    created_at timestamp with time zone DEFAULT now() NOT NULL
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    password_hash text DEFAULT ''::text NOT NULL
 );
 
 
@@ -96,4 +97,5 @@ CREATE UNIQUE INDEX users_username_key ON public.users USING btree (username);
 --
 
 INSERT INTO public.schema_migrations (version) VALUES
-    ('20260212163931');
+    ('20260212163931'),
+    ('20260213120000');

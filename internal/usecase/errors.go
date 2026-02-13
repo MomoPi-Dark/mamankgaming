@@ -13,6 +13,8 @@ var (
 	ErrNotFound   = errors.New("not found")
 	ErrConflict   = errors.New("conflict")
 	ErrDatabase   = errors.New("database error")
+	ErrUnauthorized = errors.New("unauthorized")
+	ErrNotImplemented = errors.New("not implemented")
 )
 
 type ValidationError struct {
