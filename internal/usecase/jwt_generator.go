@@ -48,11 +48,13 @@ func (g *JWTGenerator) generateToken(user domain.User, expiresIn time.Duration, 
 		Email:     user.Email,
 		TokenType: tokenType,
 		RegisteredClaims: jwt.RegisteredClaims{
+			ID:        string(user.ID),
 			Issuer:    g.Issuer,
 			Subject:   string(user.ID),
 			IssuedAt:  jwt.NewNumericDate(now),
 			NotBefore: jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(expiresIn)),
+			Audience:  []string{"user"},
 		},
 	}
 

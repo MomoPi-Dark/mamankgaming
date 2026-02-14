@@ -15,6 +15,10 @@ test:
 dev:
 	go run github.com/air-verse/air -c ./pkg/configs/.air.toml
 
+deps: ## Download dependencies
+	@go mod download
+	@go mod tidy
+
 migrate-up:  ## Apply database migrations
 	@docker run --rm --network host \
 		-v "$(PWD)/db:/db" \
